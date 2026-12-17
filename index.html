@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#101b25">
+<title>Arunika · Simulasi Berlayar</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<body>
+<canvas id="game"></canvas>
+<div id="shade"></div>
+<header>
+<div class="brand"><svg viewBox="0 0 44 40"><path d="M1 29 19 3l5 8-13 18zm15 0 11-15 10 15zM2 33h39l-6 5H9z" fill="currentColor"/></svg>ARUNIKA<span id="clock">06.00 <small>WITA</small></span></div>
+<canvas id="heading" width="780" height="110"></canvas>
+<nav>
+<button id="menuBtn" type="button" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="navMenu"><svg viewBox="0 0 24 24"><path class="menu-bars" d="M4 7h16M4 12h16M4 17h16"/><path class="menu-x" d="M6 6l12 12M18 6 6 18"/></svg></button>
+<div id="navMenu" hidden role="menu" aria-label="Menu navigasi">
+<button id="envBtn" type="button" role="menuitem" aria-label="Waktu, Cuaca &amp; Grafik" title="Waktu, Cuaca &amp; Grafik (T)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg><span>Cuaca &amp; Grafik</span><kbd>T</kbd></button>
+<button id="sound" type="button" role="menuitem" aria-label="Suara" title="Suara (M)"><svg viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5z"/><path id="muted" d="m16 9 6 6m-6 0 6-6"/><path id="on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/></svg><span>Suara</span><kbd>M</kbd></button>
+<button id="cctv" type="button" role="menuitem" aria-label="CCTV" title="CCTV (V)"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4z"/></svg><span>CCTV</span><kbd>V</kbd></button>
+<button id="camera" type="button" role="menuitem" aria-label="Ganti kamera" title="Ganti kamera (C)"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/></svg><span>Ganti Kamera</span><kbd>C</kbd></button>
+<button id="hideUi" type="button" role="menuitem" aria-label="Sembunyikan UI" title="Sembunyikan UI (U)"><svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3.1 4.2"/><path d="M6.6 6.6C4 8.3 2.5 12 2.5 12s3.5 7 9.5 7c1.6 0 3-.4 4.2-1"/></svg><span>Sembunyikan UI</span><kbd>U</kbd></button>
+<button id="full" type="button" role="menuitem" aria-label="Layar penuh" title="Layar penuh"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg><span>Layar Penuh</span></button>
+<button id="help" type="button" role="menuitem" aria-label="Panduan" title="Panduan (H)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.25Q12 12.4 12 14m0 2v.5"/></svg><span>Panduan</span><kbd>H</kbd></button>
+</div>
+</nav>
+</header>
+<button id="showUi" type="button" aria-label="Tampilkan UI" title="Tampilkan UI (U / Esc)"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+<div id="fps" aria-label="Laju bingkai"><i></i><span id="fpsVal">--</span><small>FPS</small><b id="fpsMs">-- ms</b></div>
+<div id="views" hidden><button>1 · Depan</button><button>2 · Belakang</button><button>3 · Kiri</button><button>4 · Kanan</button><button aria-label="Tutup CCTV">×</button></div>
+<div id="alert" role="status" hidden><i></i><strong id="alertTitle"></strong><span id="alertDetail"></span></div>
+<section id="env" hidden aria-label="Pengaturan Waktu, Cuaca, dan Grafik">
+<div class="env-head"><span>Waktu</span><strong id="timeLabel">06.00 WITA</strong><button id="autoTime" type="button" class="active" aria-pressed="true" aria-label="Waktu otomatis">Otomatis</button><button id="envClose" type="button" aria-label="Tutup pengaturan" title="Tutup (T / Esc)">×</button></div>
+<input id="timeRange" type="range" min="0" max="24" step="0.05" value="6" aria-label="Atur jam WITA">
+<div class="pills"><button type="button" data-hour="6" class="active">Subuh</button><button type="button" data-hour="12">Siang</button><button type="button" data-hour="17.75">Senja</button><button type="button" data-hour="22">Malam</button></div>
+<div class="env-head env-gap"><span>Cuaca</span><button id="autoWeather" type="button" class="active" aria-pressed="true" aria-label="Cuaca otomatis">Otomatis</button></div>
+<div class="env-sub"><small id="weatherDesc">Badai · gelombang besar</small></div>
+<div class="pills"><button type="button" data-weather="cerah">Cerah</button><button type="button" data-weather="mendung">Mendung</button><button type="button" data-weather="hujan">Hujan</button><button type="button" data-weather="badai" class="active">Badai</button></div>
+<div class="env-head env-gap"><span>Kualitas</span><small id="qualDesc">Seimbang · tajam &amp; lancar</small></div>
+<div class="pills pills-3">
+<button type="button" class="pill" data-qual="ringan">Ringan</button>
+<button type="button" class="pill active" data-qual="sedang">Sedang</button>
+<button type="button" class="pill" data-qual="tinggi">Tinggi</button>
+</div>
+<div class="env-head env-gap"><span>Grafik</span><small id="gfxDesc">Deformasi &amp; bayangan aktif</small></div>
+<div class="toggles">
+<button id="togWake" type="button" class="toggle active" aria-pressed="true"><span>Deformasi Buih</span><b>ON</b></button>
+<button id="togShadow" type="button" class="toggle active" aria-pressed="true"><span>Bayangan Air</span><b>ON</b></button>
+<button id="togDeckWater" type="button" class="toggle active" aria-pressed="true"><span>Air di Dek</span><b>ON</b></button>
+<button id="togFps" type="button" class="toggle active" aria-pressed="true"><span>Tampilan FPS</span><b>ON</b></button>
+</div>
+<div class="env-head env-gap"><span>Kejadian Laut</span><button id="autoEvent" type="button" class="active" aria-pressed="true">Otomatis</button></div>
+<div class="env-sub"><small id="eventDesc">Siap · kejadian acak aktif</small></div>
+<div class="pills pills-3"><button type="button" data-event="tsunami">Tsunami</button><button type="button" data-event="whirlpool">Pusaran</button><button type="button" data-event="none">Hentikan</button></div>
+</section>
+<div id="stats"><div><strong id="kn">0.0</strong> <b>KN</b></div><div class="gas">GAS <span id="power">0%</span><i><em></em></i></div></div>
+<div id="mode"><i></i><span>Ruang kemudi</span></div>
+<div id="steer" class="touch"><div>‹</div><div>›</div><i></i></div>
+<div id="lever" class="touch"><div>+</div><div>−</div><i></i></div>
+<div id="toast" role="status" hidden></div><div id="rotate">Putar HP untuk tampilan mendatar</div>
+<dialog><div><button id="close" aria-label="Tutup">×</button>
+<small>KM ARUNIKA &nbsp; / &nbsp; 07</small><h2>Panduan berlayar</h2>
+<p>Jelajahi laut bebas. Kapal akan kembali tegak dengan sendirinya jika terbalik.</p>
+<dl>
+<dt>Gamepad</dt><dd>Tekan tombol untuk mengaktifkan gamepad standar, lalu lepas stik dan pemicu. Klik halaman untuk mengaktifkan suara.</dd>
+<dt>Stik kiri</dt><dd>Kemudi. Tahan RT / LT untuk maju atau mundur. Lepas untuk gas netral.</dd>
+<dt>Stik kanan</dt><dd>Menoleh. Tekan stik untuk kembali lurus dan reset zoom.</dd>
+<dt>A / B</dt><dd>Ganti kamera / buka atau tutup CCTV.</dd>
+<dt>X / Y</dt><dd>CCTV sebelumnya / berikutnya. D-pad memilih arah langsung.</dd>
+<dt>LB / RB</dt><dd>Perjauh (LB) atau perdekat (RB) zoom kamera di ruang kemudi, kamera luar, dan CCTV.</dd>
+<dt>W / S</dt><dd>Tambah atau kurangi gas hingga mundur. Gas bertahan saat dilepas.</dd>
+<dt>Spasi</dt><dd>Gas netral. Kapal masih melaju karena momentum.</dd>
+<dt>A / D</dt><dd>Belok kiri atau kanan saat kapal bergerak.</dd>
+<dt>Mouse</dt><dd>Seret untuk menoleh (seret ke atas di kamera luar untuk menyelam ke bawah laut). Gulir roda mouse untuk zoom. Klik dua kali untuk kembali lurus.</dd>
+<dt>C</dt><dd>Ganti ruang kemudi dan kamera luar.</dd>
+<dt>1 – 4</dt><dd>Perbesar CCTV. Tekan V untuk membuka atau menutup.</dd>
+<dt>T</dt><dd>Waktu dan cuaca berjalan otomatis. Pilih jam atau cuaca untuk menguncinya, lalu tekan Otomatis untuk melanjutkan. Grafik dan kejadian laut juga bisa diatur di sini.</dd>
+<dt>M</dt><dd>Hidupkan atau matikan suara.</dd>
+<dt>U</dt><dd>Sembunyikan atau tampilkan seluruh UI agar layar bersih. Saat tersembunyi, tekan U / Esc atau arahkan kursor/ketuk sudut kanan atas.</dd></dl>
+<p>Di HP, geser kemudi kiri dan tuas gas kanan. Geser pemandangan untuk menoleh. Ketuk monitor CCTV untuk memperbesar.</p>
+<button id="resume">Lanjut berlayar</button></div></dialog>
+<div id="error" hidden></div>
+<script>
+function displayIssue(detail){
+ const el=document.getElementById("error")
+ if(!el.hidden)return
+ el.hidden=false
+ el.textContent=detail
+}
+window.addEventListener("error",function(e){
+ if(e.target?.src || e.target?.href){
+  const file=(e.target.src||e.target.href).split('/').pop()
+  displayIssue("Gagal membuka "+file+". "+(location.protocol==="file:"?"Buka berkas mandiri Arunika.html.":"Muat ulang dengan Ctrl+F5 atau buka Arunika.html."))
+ }else displayIssue("Kesalahan program — "+(e.message||"kode tidak dapat dijalankan")+" (baris "+e.lineno+").")
+},true)
+window.addEventListener("unhandledrejection",e=>displayIssue("Proses game terhenti — "+(e.reason?.message||e.reason)))
+document.getElementById("game").addEventListener("webglcontextcreationerror",e=>displayIssue("Browser gagal memulai WebGL 2. "+(e.statusMessage||"Periksa dukungan akselerasi grafis browser.")))
+const script=document.createElement("script")
+if(location.protocol==="file:")script.src="./offline.js"
+else {script.type="module";script.src="./main.js?rev="+Date.now()}
+document.body.appendChild(script)
+</script>
+</body></html>
+
+
